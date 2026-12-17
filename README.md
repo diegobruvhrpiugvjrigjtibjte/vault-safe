@@ -1,44 +1,96 @@
-# Vault Safe (cassaforte per Android)
+<p align="center"><img src="docs/screens/icon.png" width="96" height="96" alt="Vault Safe icon"></p>
 
-App separata da Vault Semplice: una cassaforte sul telefono per foto, video, documenti, musica e note,
-cifrati con gli stessi motori (Argon2id, AES-256-GCM, formato 4, ML-KEM-1024 + X25519).
-Si parte in inglese, l'italiano si sceglie in alto (EN | IT) o dalle impostazioni. Nessun account, nessun
-permesso Internet. Formato dei file: `FORMATO-CASSAFORTE.md`.
+<h1 align="center">Vault Safe</h1>
 
-- Pacchetto `com.vaultsemplice.safe`, versione 1.0.0 (versionCode 1), Android 11+ (minSdk 30), targetSdk 35.
-- Sblocco: password principale, PIN, sequenza, impronta o volto (biometria forte, Keystore).
-- Importa da galleria, file, fotocamera, "Condividi" di altre app; può eliminare gli originali.
-- Visori interni: foto (zoom, scorrimento), video e musica (letti a blocchi dal file cifrato), PDF, testo.
-- Note cifrate, preferiti, categorie, ricerca, ordinamento, selezione multipla.
-- Esporta copia, condividi, apri con un'altra app (copia temporanea), esporta `.vault` con password o per
-  chiave pubblica, apri `.vault` delle altre app.
-- Backup `.vsafe` cifrato e ripristino (anche su un telefono nuovo).
-- Blocco automatico (subito / 30 s / 1 / 5 min), blocco a schermo spento, screenshot bloccati, attese
-  crescenti dopo gli errori, registro dei tentativi sbagliati, cancellazione facoltativa dopo 10 password sbagliate.
+<p align="center">An encrypted safe for your Android phone: photos, videos, documents, music and notes,<br>opened with your password, fingerprint, PIN or pattern.</p>
 
-## Comandi
+<p align="center">
+  <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.0/VaultSafe-1.0.0-Android.apk"><b>Download the APK (1.0.0)</b></a> ·
+  <a href="https://safe.vaultsemplice.com">Website</a> ·
+  <a href="README.it.md">Italiano</a> ·
+  <a href="FORMAT.md">File format</a>
+</p>
 
-```
-# prove (nucleo + interfaccia con Robolectric, schermate in app/build/screens) e APK
-JAVA_HOME="C:\Program Files\Android\Android Studio\jbr" ./gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+Vault Safe is the companion app of [Vault Semplice](https://vaultsemplice.com). Vault Semplice encrypts single files that you send or keep anywhere; Vault Safe keeps your private files together in one place on the phone. It uses the same encryption engines (Argon2id, AES-256-GCM, Vault Semplice format 4 and the post-quantum ML-KEM-1024 + X25519 engine) and has no account and no internet permission.
 
-# apre con il motore del sito i .vault esportati dalle prove (serve la cartella del sito accanto)
-node scripts/interop.mjs
-```
+<p align="center">
+  <img src="docs/screens/welcome.png" width="200" alt="Welcome screen">
+  <img src="docs/screens/lock-pin.png" width="200" alt="Lock screen with the PIN pad and the dial">
+  <img src="docs/screens/home.png" width="200" alt="The safe with photos, videos, documents and notes">
+  <img src="docs/screens/home-dark.png" width="200" alt="The safe in dark theme">
+</p>
 
-L'APK di release per ora è firmato con la chiave di debug: per pubblicarlo serve una chiave nuova, solo di questa app.
+## What it does
 
-## Struttura
+- **Many ways in.** A master password (at least 10 characters) plus, if you want, fingerprint or face (strong biometrics only), a PIN of 4 to 12 digits and a pattern. The password always works and is the way back if the others are turned off.
+- **Everything inside.** Photos and videos from the gallery, any file, photos and videos taken from inside the app, files shared from other apps with "Share", encrypted notes. After an import the app offers to delete the originals.
+- **Viewed inside the safe.** Photos with zoom and swipe, videos and music read block by block from the encrypted file, PDFs, text and notes. Nothing is written in clear on the storage while you look at it.
+- **Organised.** Categories with counts, favourites, search, sorting, multiple selection, details of every item.
+- **Protected against guessing.** After 5 wrong attempts in a row the safe waits 30 s, then 1, 2, 4 minutes and so on up to one hour. PIN and pattern allow 5 attempts, then only the password opens the safe. A log shows the wrong attempts when you get back in. Optionally, the safe is erased after 10 wrong passwords.
+- **Locks itself.** At once, after 30 s, 1 or 5 minutes in the background, and when the screen turns off. Screenshots and the preview in recent apps are blocked.
+- **Backups.** A `.vsafe` file keeps everything encrypted as it is; it opens with the master password on any phone, as a new safe or merged into an existing one.
+- **Works with Vault Semplice.** Export any item as a `.vault` file protected by a password (format 4) or encrypted for someone's public key (post-quantum). Open `.vault` files made by the other Vault Semplice apps: web, Windows, macOS, Linux, Android and the CLI.
+- **English and Italian**, light and dark theme.
 
-| File | Cosa fa |
+<p align="center">
+  <img src="docs/screens/quick-unlock.png" width="200" alt="Choosing the quick unlock methods">
+  <img src="docs/screens/lock-pattern-it.png" width="200" alt="Pattern lock, in Italian">
+  <img src="docs/screens/photo.png" width="200" alt="Photo viewer">
+  <img src="docs/screens/settings.png" width="200" alt="Settings">
+</p>
+
+## How the encryption works
+
+A random 256-bit master key encrypts everything. It is never stored in clear: `keyring.json` keeps one encrypted copy of it per unlock method.
+
+| Method | How the master key is protected |
 |---|---|
-| `Keyring.java` | copie della chiave principale per ogni metodo, tentativi, attese |
-| `SafeFile.java` | formato a blocchi VSSAFE01, lettura ad accesso casuale |
-| `SafeStore.java` | cassaforte su disco: indice cifrato, elementi, anteprime |
-| `SafeBackup.java` | backup .vsafe, ripristino, esportazione/apertura .vault |
-| `VaultKdf/Sealed/VaultCrypto/PqCrypto/Js/VaultException.java` | motore copiato da `android-app` (solo il pacchetto cambia) |
-| `Device.java` | chiavi del Keystore Android e richiesta biometrica |
-| `MainActivity.java` | benvenuto, password, sblocco rapido, schermata di blocco, finestre comuni |
-| `Home.java`, `Viewer.java`, `Settings.java` | griglia, visori, impostazioni |
-| `DialView`, `PatternView`, `ZoomImageView` | quadrante animato, sequenza, foto con zoom |
-| `Media.java`, `Thumbs.java`, `OutProvider.java` | importazione e anteprime, cache in memoria, copie temporanee |
+| Password | Argon2id (64 MiB, 3 passes) → AES-256-GCM |
+| PIN, pattern | Argon2id (32 MiB, 2 passes) → AES-256-GCM, then sealed again with an Android Keystore key of this phone (StrongBox when available) |
+| Fingerprint or face | AES-256-GCM with an Android Keystore key usable only after strong biometrics; Android destroys it when a new fingerprint is enrolled |
+
+Every file gets its own key (HKDF-SHA-256 from the master key) and is encrypted with AES-256-GCM in 256 KB blocks, so videos can be played and PDFs opened without decrypting the whole file. Names, types and dates are encrypted too. Changing the password re-encrypts only the master key, not the files. The full layout is in [FORMAT.md](FORMAT.md).
+
+## Install
+
+1. Download [VaultSafe-1.0.0-Android.apk](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.0/VaultSafe-1.0.0-Android.apk) on the phone.
+2. Open it and allow installs from this source when Android asks.
+3. Open Vault Safe, choose a master password and, if you want, fingerprint, PIN or pattern.
+
+Android 11 or newer. The app shows no permission requests: it uses only biometrics and vibration.
+
+Check the download: the SHA-256 of the APK is in [SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.0/SHA256SUMS.txt). The SHA-256 of the signing certificate is
+`e6:2e:a1:6f:31:87:ad:de:de:c3:5a:49:70:01:d7:12:05:ad:88:8b:a8:c7:33:d6:ac:37:15:6a:d4:5c:4e:12`.
+
+## Limits
+
+- **If you forget the master password and the other methods are off, the files cannot be recovered.** There is no account and no reset. Keep a `.vsafe` backup and remember its password.
+- PIN and pattern are bound to this phone and are short by nature: the Keystore and the attempt limits protect them; the password is what protects the backups.
+- While the safe is open, what is on the screen can be seen by whoever holds the phone, and by malware with accessibility access.
+- Files you export, share or open with another app leave the safe as copies; the app deletes its temporary copies when it locks, not the ones other apps make.
+- `.vault` exports are made in memory and are limited to 200 MB per file.
+- Version 1.0.0 has automated tests (encryption, file format, interface flow) but has been tried on few real phones so far.
+
+## Build
+
+```
+# tests (core + interface with Robolectric) and APKs
+./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+```
+
+Java 17 and the Android SDK (compileSdk 35). Without a release key file the release APK is signed with the debug key; `app/build.gradle.kts` explains how to point it to your own key.
+
+| File | What it does |
+|---|---|
+| `Keyring.java` | copies of the master key for each method, attempts, waits |
+| `SafeFile.java` | VSSAFE01 block format, random-access reading |
+| `SafeStore.java` | the safe on disk: encrypted index, items, thumbnails |
+| `SafeBackup.java` | `.vsafe` backups, restore, `.vault` export and import |
+| `VaultKdf`, `Sealed`, `VaultCrypto`, `PqCrypto`, `Js` | the Vault Semplice engine, same code as the main Android app |
+| `Device.java` | Android Keystore keys and the biometric prompt |
+| `MainActivity`, `Home`, `Viewer`, `Settings` | screens |
+| `DialView`, `PatternView`, `ZoomImageView` | the dial, the pattern, the photo viewer |
+
+## License
+
+[AGPL-3.0](LICENSE), like Vault Semplice. Security reports: see [SECURITY.md](SECURITY.md).

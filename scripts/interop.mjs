@@ -1,5 +1,5 @@
-// Apre con il motore del sito (src/engine/vault-engine.mjs) i file .vault esportati dalla cassaforte
-// nelle prove Java (app/build/safe-vectors). Uso: node scripts/interop.mjs
+// Opens with the Vault Semplice engine (src/engine/vault-engine.mjs of the site sources, expected next to this folder)
+// the .vault files exported by the Java tests (app/build/safe-vectors). Usage: node scripts/interop.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';

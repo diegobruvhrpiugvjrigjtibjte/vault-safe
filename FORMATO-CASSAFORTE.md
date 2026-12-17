@@ -1,5 +1,7 @@
 # Vault Safe: formato su disco (versione 1)
 
+[English](FORMAT.md)
+
 Tutto sta in `files/safe/` dell'app (escluso dal backup automatico di Android e dal trasferimento fra dispositivi).
 
 ```

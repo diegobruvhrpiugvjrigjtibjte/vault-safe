@@ -154,17 +154,23 @@ final class Settings {
                 + "ML-KEM-1024 + X25519. L'app non ha il permesso di usare internet.")));
         long total = store.totalSize();
         about.addView(ui.small(L.items(store.items().size()) + " · " + L.size(total)));
-        Button site = ui.secondary("vaultsemplice.com");
-        site.setOnClickListener(v -> {
-            a.app.expectingReturn = true;
-            try {
-                a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://vaultsemplice.com")));
-            } catch (Exception e) {
-                a.app.expectingReturn = false;
-            }
-        });
+        Button site = ui.secondary("safe.vaultsemplice.com");
+        site.setOnClickListener(v -> openLink("https://safe.vaultsemplice.com/"));
         about.addView(site, ui.top(14));
         body.addView(about, ui.section());
+
+        // the other app of the family: single encrypted files to send or keep anywhere
+        LinearLayout other = ui.card();
+        other.addView(ui.text(L.t("Need to send an encrypted file?", "Devi mandare un file cifrato?"), 16, ui.text, true));
+        other.addView(ui.small(L.t(
+            "The safe keeps files on this phone. To encrypt a single file and send it, or open it on a computer, use Vault Semplice: "
+                + "it makes .vault files that this safe can also import.",
+            "La cassaforte tiene i file su questo telefono. Per cifrare un singolo file e mandarlo, o aprirlo da un computer, usa "
+                + "Vault Semplice: crea file .vault che anche questa cassaforte sa importare.")));
+        Button main = ui.secondary(L.t("Get Vault Semplice", "Scarica Vault Semplice"));
+        main.setOnClickListener(v -> openLink("https://vaultsemplice.com/download"));
+        other.addView(main, ui.top(14));
+        body.addView(other, ui.section());
 
         Button erase = ui.dangerButton(L.t("Erase the safe", "Cancella la cassaforte"));
         erase.setOnClickListener(v -> confirmErase());
@@ -458,5 +464,14 @@ final class Settings {
                 }
             });
         });
+    }
+
+    private void openLink(String url) {
+        a.app.expectingReturn = true;
+        try {
+            a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            a.app.expectingReturn = false;
+        }
     }
 }

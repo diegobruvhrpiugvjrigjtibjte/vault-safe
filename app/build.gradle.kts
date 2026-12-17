@@ -1,5 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
+}
+
+// Release key of Vault Safe only. It lives outside the repository: path from VSAFE_KEYSTORE_PROPS,
+// otherwise ~/.config/vault-safe/keystore.properties (storeFile, storePassword, keyAlias, keyPassword).
+// Without that file the release build is signed with the debug key.
+val releaseProps = Properties().apply {
+    val f = file(System.getenv("VSAFE_KEYSTORE_PROPS")
+        ?: "${System.getProperty("user.home")}/.config/vault-safe/keystore.properties")
+    if (f.isFile) f.inputStream().use { load(it) }
 }
 
 android {
@@ -19,10 +30,20 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        if (releaseProps.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = file(releaseProps.getProperty("storeFile"))
+                storePassword = releaseProps.getProperty("storePassword")
+                keyAlias = releaseProps.getProperty("keyAlias")
+                keyPassword = releaseProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Firma di pubblicazione: da decidere quando si pubblica (chiave nuova, solo di questa app).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

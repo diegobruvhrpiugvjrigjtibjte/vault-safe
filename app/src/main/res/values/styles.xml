@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="SafeTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">#5B5BF0</item>
+        <item name="android:colorPrimary">#5B5BF0</item>
+        <item name="android:windowDisablePreview">false</item>
+    </style>
+    <color name="bg">#F4F5FB</color>
+    <color name="icon_bg">#14162A</color>
+</resources>

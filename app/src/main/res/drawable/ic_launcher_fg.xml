@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Porta di cassaforte: corpo, cerniere, quadrante con tacche e maniglia. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:fillColor="#00000000"
+        android:pathData="M37,31 h34 a6,6 0 0 1 6,6 v34 a6,6 0 0 1 -6,6 h-34 a6,6 0 0 1 -6,-6 v-34 a6,6 0 0 1 6,-6 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M27,39 h4 v7 h-4 z M27,62 h4 v7 h-4 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M38,77 h7 v4 h-7 z M63,77 h7 v4 h-7 z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:fillColor="#00000000"
+        android:pathData="M42,54 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M50.5,54 a2.5,2.5 0 1 0 5,0 a2.5,2.5 0 1 0 -5,0" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.5" android:strokeLineCap="round"
+        android:pathData="M52,39.5 v2.5 M52,66 v2.5 M37.5,54 h2.5 M64,54 h2.5" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M71,47 v14" />
+</vector>

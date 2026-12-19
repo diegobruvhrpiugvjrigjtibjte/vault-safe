@@ -6,6 +6,7 @@
 
     <application
         android:name=".SafeApp"
+        android:appCategory="productivity"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

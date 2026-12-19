@@ -235,7 +235,7 @@ public final class MainActivity extends Activity {
         getWindow().getDecorView().setBackgroundColor(ui.bg);
         setBarsLight(!ui.dark);
         if (snow != null) root.removeView(snow);
-        snow = new SnowView(this, content, ui.dark, 8);
+        snow = new SnowView(this, app.prefs, content, ui.dark, 8);
         root.addView(snow, root.indexOfChild(overlay), new FrameLayout.LayoutParams(-1, -1));
         snow.setSnowing(!fullBleed && SnowView.enabled(this, app.prefs));
     }

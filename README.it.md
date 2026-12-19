@@ -5,7 +5,7 @@
 <p align="center">Una cassaforte cifrata nel telefono Android: foto, video, documenti, musica e note,<br>da aprire con password, impronta, PIN o sequenza.</p>
 
 <p align="center">
-  <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.2/VaultSafe-1.0.2-Android.apk"><b>Scarica l'APK (1.0.2)</b></a> ·
+  <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.3/VaultSafe-1.0.3-Android.apk"><b>Scarica l'APK (1.0.3)</b></a> ·
   <a href="https://safe.vaultsemplice.com/?lang=it">Sito</a> ·
   <a href="README.md">English</a> ·
   <a href="FORMATO-CASSAFORTE.md">Formato dei file</a>
@@ -31,7 +31,7 @@ Vault Safe è l'app sorella di [Vault Semplice](https://vaultsemplice.com). Vaul
 - **Backup.** Un file `.vsafe` tiene tutto cifrato com'è; si apre con la password principale su qualsiasi telefono, come cassaforte nuova o unito a una esistente.
 - **Va d'accordo con Vault Semplice.** Esporta qualsiasi elemento come file `.vault` protetto da password (formato 4) o cifrato per la chiave pubblica di qualcuno (post-quantum). Apre i `.vault` creati dalle altre app Vault Semplice: sito, Windows, macOS, Linux, Android e CLI.
 - **Inglese e italiano**, tema chiaro e scuro.
-- **Neve sui tasti** dal 1º dicembre al 6 gennaio, con l'interruttore in Impostazioni → Aspetto. I tasti del PIN non perdono mai la neve quando li premi, perché i tasti puliti farebbero vedere quali cifre usi, e non cade mai sopra una foto o un video.
+- **Neve sui tasti** dal 1º dicembre all'8 gennaio, con l'interruttore in Impostazioni → Aspetto. I tasti del PIN non perdono mai la neve quando li premi, perché i tasti puliti farebbero vedere quali cifre usi, e non cade mai sopra una foto o un video.
 
 <p align="center">
   <img src="docs/screens/quick-unlock.png" width="200" alt="Scelta dei metodi di sblocco rapido">
@@ -54,15 +54,15 @@ Ogni file ha la sua chiave (HKDF-SHA-256 dalla chiave principale) ed è cifrato 
 
 ## Installazione
 
-1. Scarica [VaultSafe-1.0.2-Android.apk](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.2/VaultSafe-1.0.2-Android.apk) sul telefono.
+1. Scarica [VaultSafe-1.0.3-Android.apk](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.3/VaultSafe-1.0.3-Android.apk) sul telefono.
 2. Aprilo e consenti l'installazione da questa origine quando Android lo chiede.
 3. Apri Vault Safe, scegli una password principale e, se vuoi, impronta, PIN o sequenza.
 
-La 1.0.2 si installa sopra la 1.0.0 e conserva la tua cassaforte. Fai comunque prima un backup `.vsafe`.
+La 1.0.3 si installa sopra la 1.0.0 e la 1.0.2 e conserva la tua cassaforte. Fai comunque prima un backup `.vsafe`.
 
 Serve Android 11 o più recente. L'app non mostra richieste di permessi: usa solo biometria e vibrazione.
 
-Controlla il file: lo SHA-256 dell'APK è in [SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.2/SHA256SUMS.txt). Lo SHA-256 del certificato di firma è
+Controlla il file: lo SHA-256 dell'APK è in [SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.3/SHA256SUMS.txt). Lo SHA-256 del certificato di firma è
 `e6:2e:a1:6f:31:87:ad:de:de:c3:5a:49:70:01:d7:12:05:ad:88:8b:a8:c7:33:d6:ac:37:15:6a:d4:5c:4e:12`.
 
 ## Limiti
@@ -72,7 +72,7 @@ Controlla il file: lo SHA-256 dell'APK è in [SHA256SUMS.txt](https://github.com
 - Mentre la cassaforte è aperta, quello che c'è sullo schermo lo vede chi ha in mano il telefono, e un malware con accesso all'accessibilità.
 - I file che esporti, condividi o apri con un'altra app escono dalla cassaforte come copie; l'app cancella le sue copie temporanee quando si chiude, non quelle fatte dalle altre app.
 - Le esportazioni `.vault` si fanno in memoria e arrivano al massimo a 200 MB per file.
-- La versione 1.0.2 ha prove automatiche (cifratura, formato dei file, percorso dell'interfaccia) ma finora è stata provata su pochi telefoni veri.
+- La versione 1.0.3 ha prove automatiche (cifratura, formato dei file, percorso dell'interfaccia) ma finora è stata provata su pochi telefoni veri.
 
 ## Compilazione
 

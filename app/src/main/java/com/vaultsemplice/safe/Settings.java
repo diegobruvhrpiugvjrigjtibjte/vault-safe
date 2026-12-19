@@ -138,8 +138,8 @@ final class Settings {
             show();
         }), ui.top(10));
         look.addView(ui.switchRow(L.t("Snow on the buttons", "Neve sui tasti"),
-            L.t("Starts on its own from 1 December to 6 January.", "Parte da sola dal 1º dicembre al 6 gennaio."),
-            SnowView.enabled(a, a.app.prefs), (b, on) -> a.snow.choose(a.app.prefs, on)), ui.top(10));
+            L.t("Starts on 1 December and turns itself off after 8 January. You can turn it back on here at any time.", "Parte il 1º dicembre e si spegne da sola dopo l’8 gennaio. Puoi riaccenderla da qui quando vuoi."),
+            SnowView.enabled(a, a.app.prefs), (b, on) -> a.snow.choose(on)), ui.top(10));
         body.addView(look, ui.section());
 
         // about

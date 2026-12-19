@@ -80,15 +80,46 @@ public class SnowTest {
 
     @Test
     public void season() {
-        assertTrue(SnowView.inSeason(new GregorianCalendar(2026, Calendar.DECEMBER, 1)));
-        assertTrue(SnowView.inSeason(new GregorianCalendar(2027, Calendar.JANUARY, 6)));
-        assertFalse(SnowView.inSeason(new GregorianCalendar(2027, Calendar.JANUARY, 7)));
-        assertFalse(SnowView.inSeason(new GregorianCalendar(2026, Calendar.NOVEMBER, 30)));
+        Calendar last = new GregorianCalendar(2027, Calendar.JANUARY, 8, 23, 59), over = new GregorianCalendar(2027, Calendar.JANUARY, 9);
+        Calendar next = new GregorianCalendar(2027, Calendar.DECEMBER, 1);
+        assertEquals(2026, SnowView.seasonOf(new GregorianCalendar(2026, Calendar.DECEMBER, 1)));
+        assertEquals(2026, SnowView.seasonOf(last));
+        assertEquals(0, SnowView.seasonOf(over));
+        assertEquals(0, SnowView.seasonOf(new GregorianCalendar(2026, Calendar.NOVEMBER, 30)));
+        android.content.SharedPreferences p = SafeApp.app.prefs;
+        p.edit().remove(SnowView.PREF).remove(SnowView.PREF_SEASON).commit();
+        assertTrue(SnowView.due(p, last));
+        assertFalse("turns itself off", SnowView.due(p, over));
+        p.edit().putBoolean(SnowView.PREF, true).commit(); // saved by 1.0.2, without the season
+        assertTrue(SnowView.due(p, last));
+        assertFalse(SnowView.due(p, over));
+        p.edit().putInt(SnowView.PREF_SEASON, 2026).commit();
+        assertFalse("turned on in December: ends with the season", SnowView.due(p, over));
+        assertTrue(SnowView.due(p, next));
+        p.edit().putInt(SnowView.PREF_SEASON, 0).commit();
+        assertTrue("turned back on after the holidays: stays", SnowView.due(p, over));
+        p.edit().putBoolean(SnowView.PREF, false).commit();
+        assertFalse(SnowView.due(p, next));
+    }
+
+    /** The app left open when the season ends. */
+    @Test
+    public void stopsWhileOpen() {
+        SafeApp.app.prefs.edit().putBoolean(SnowView.PREF, true).putInt(SnowView.PREF_SEASON, 0).commit();
+        MainActivity a = open();
+        assertTrue(a.snow.snowing());
+        SafeApp.app.prefs.edit().putInt(SnowView.PREF_SEASON, 2001).commit(); // a season that is over...
+        boolean now = SnowView.due(SafeApp.app.prefs, Calendar.getInstance()); // ...but today may be in another one
+        idle(62000);
+        assertEquals(now, a.snow.snowing());
+        SafeApp.app.prefs.edit().putBoolean(SnowView.PREF, false).commit();
+        idle(62000);
+        assertFalse(a.snow.snowing());
     }
 
     @Test
     public void settlesFallsAndFollowsTheSetting() throws Exception {
-        SafeApp.app.prefs.edit().putBoolean(SnowView.PREF, true).putString("theme", "light").commit();
+        SafeApp.app.prefs.edit().putBoolean(SnowView.PREF, true).putInt(SnowView.PREF_SEASON, 0).putString("theme", "light").commit();
         MainActivity a = open();
         TextView create = text(a, "Create my safe");
         for (int i = 0; i < 200 && a.snow.depthOn(create) < 8; i++) idle(1000);
@@ -125,7 +156,7 @@ public class SnowTest {
     /** Clean keys would tell which digits were pressed: on the PIN pad the snow stays where it is. */
     @Test
     public void pinPadKeepsItsSnow() throws Exception {
-        SafeApp.app.prefs.edit().putBoolean(SnowView.PREF, true).putString("theme", "dark").commit();
+        SafeApp.app.prefs.edit().putBoolean(SnowView.PREF, true).putInt(SnowView.PREF_SEASON, 0).putString("theme", "dark").commit();
         MainActivity a = open();
         a.setScreen(a.scroll(a.new PinEntry(6).pad), null, false);
         idle(500);

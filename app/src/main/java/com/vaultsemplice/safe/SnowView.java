@@ -36,13 +36,18 @@ import java.util.Random;
  * The same class is used by Vault Semplice, Vault Safe and IR Remote TV (only the package changes), and it behaves
  * like snow.js in the website dashboard.
  *
- * On its own it runs from 1 December to 6 January, unless animations are off on the phone or the battery saver is on.
- * The choice made in the settings always wins.
+ * On its own it runs from 1 December to 8 January (two weeks after Christmas), unless animations are off on the phone
+ * or the battery saver is on. The choice made in the settings wins, but "on" chosen during the season ends with it, so
+ * the snow always turns itself off after the holidays; chosen at another time it stays on.
  */
 final class SnowView extends View {
     /** Tag for keys that must not lose their snow when pressed: on a PIN pad the clean keys would give the code away. */
     static final String KEEP = "snow-keep";
     static final String PREF = "snow";
+    /** The season in which the choice was made, 0 outside the season. */
+    static final String PREF_SEASON = "snow_season";
+    /** Choices saved by the first versions have no season: they were made in this one. */
+    private static final int FIRST_SEASON = 2026;
 
     /** For views that draw their own button inside themselves. */
     interface Ledge {
@@ -70,6 +75,7 @@ final class SnowView extends View {
     }
 
     private final ViewGroup host;
+    private final SharedPreferences prefs;
     private final float d, col, cap;
     private final boolean dark;
     private final Random rnd = new Random();
@@ -84,7 +90,7 @@ final class SnowView extends View {
     private final RectF box = new RectF();
     private final Rect seen = new Rect();
     private boolean wanted, running;
-    private long last, nextScan;
+    private long last, nextScan, nextCheck;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
@@ -96,8 +102,9 @@ final class SnowView extends View {
     };
 
     /** @param host the views that can carry snow; @param depthDp the deepest layer */
-    SnowView(Context context, ViewGroup host, boolean dark, float depthDp) {
+    SnowView(Context context, SharedPreferences prefs, ViewGroup host, boolean dark, float depthDp) {
         super(context);
+        this.prefs = prefs;
         this.host = host;
         this.dark = dark;
         d = getResources().getDisplayMetrics().density;
@@ -114,22 +121,39 @@ final class SnowView extends View {
 
     // ------------------------------------------------------------------ setting
 
-    static boolean inSeason(Calendar c) {
+    /** The year of the December of this snow season, or 0 outside it. */
+    static int seasonOf(Calendar c) {
         int month = c.get(Calendar.MONTH);
-        return month == Calendar.DECEMBER || (month == Calendar.JANUARY && c.get(Calendar.DAY_OF_MONTH) <= 6);
+        if (month == Calendar.DECEMBER) return c.get(Calendar.YEAR);
+        return month == Calendar.JANUARY && c.get(Calendar.DAY_OF_MONTH) <= 8 ? c.get(Calendar.YEAR) - 1 : 0;
+    }
+
+    /** The choice made in the settings, or null when there is none or when it ended with its season. */
+    static Boolean choice(SharedPreferences prefs, Calendar now) {
+        if (!prefs.contains(PREF)) return null;
+        if (!prefs.getBoolean(PREF, false)) return false;
+        int season = prefs.getInt(PREF_SEASON, FIRST_SEASON);
+        return season == 0 || season == seasonOf(now) ? true : null;
+    }
+
+    /** Whether the date and the choice allow the snow. */
+    static boolean due(SharedPreferences prefs, Calendar now) {
+        Boolean chosen = choice(prefs, now);
+        return chosen != null ? chosen : seasonOf(now) != 0;
     }
 
     static boolean enabled(Context c, SharedPreferences prefs) {
-        if (prefs.contains(PREF)) return prefs.getBoolean(PREF, false);
-        if (!inSeason(Calendar.getInstance())) return false;
+        Calendar now = Calendar.getInstance();
+        if (!due(prefs, now)) return false;
+        if (choice(prefs, now) != null) return true;
         if (Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) return false;
         PowerManager power = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         return Build.VERSION.SDK_INT < 21 || power == null || !power.isPowerSaveMode();
     }
 
     /** Turns the snow on or off and applies it at once. */
-    void choose(SharedPreferences prefs, boolean on) {
-        prefs.edit().putBoolean(PREF, on).apply();
+    void choose(boolean on) {
+        prefs.edit().putBoolean(PREF, on).putInt(PREF_SEASON, seasonOf(Calendar.getInstance())).apply();
         setSnowing(on);
     }
 
@@ -168,6 +192,7 @@ final class SnowView extends View {
         if (run) {
             last = 0;
             nextScan = 0;
+            nextCheck = 0;
             post(tick);
         } else {
             flakes.clear();
@@ -194,6 +219,13 @@ final class SnowView extends View {
     // ------------------------------------------------------------------ the buttons
 
     private void frame(long now) {
+        if (now >= nextCheck) { // the app may stay open past the end of the season
+            nextCheck = now + 60000;
+            if (!due(prefs, Calendar.getInstance())) {
+                setSnowing(false);
+                return;
+            }
+        }
         if (getWidth() == 0) return;
         float dt = last == 0 ? 1 : Math.min(3, (now - last) / 16.7f);
         last = now;

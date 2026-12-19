@@ -52,6 +52,8 @@ public final class MainActivity extends Activity {
     FrameLayout root;
     FrameLayout content;
     FrameLayout overlay;
+    /** Snow between the screen and the sheets; built again when the theme changes. */
+    SnowView snow;
     Insets bars = Insets.NONE;
     Insets ime = Insets.NONE;
     boolean fullBleed;
@@ -232,6 +234,10 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(ui.bg);
         getWindow().getDecorView().setBackgroundColor(ui.bg);
         setBarsLight(!ui.dark);
+        if (snow != null) root.removeView(snow);
+        snow = new SnowView(this, content, ui.dark, 8);
+        root.addView(snow, root.indexOfChild(overlay), new FrameLayout.LayoutParams(-1, -1));
+        snow.setSnowing(!fullBleed && SnowView.enabled(this, app.prefs));
     }
 
     void setBarsLight(boolean light) {
@@ -270,6 +276,7 @@ public final class MainActivity extends Activity {
         hideKeyboard();
         closeSheetNow();
         fullBleed = bleed;
+        snow.setSnowing(!bleed && SnowView.enabled(this, app.prefs)); // never over a photo or a video
         backAction = back;
         resizeAction = null;
         applyPadding();
@@ -936,6 +943,7 @@ public final class MainActivity extends Activity {
                     b.setGravity(Gravity.CENTER);
                     b.setBackground(ui.ripple(ui.circle(ui.field), key));
                     b.setOnClickListener(x -> digit(k.charAt(0)));
+                    b.setTag(SnowView.KEEP); // keys without snow would show which digits were pressed
                     v = b;
                 }
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(key, key);

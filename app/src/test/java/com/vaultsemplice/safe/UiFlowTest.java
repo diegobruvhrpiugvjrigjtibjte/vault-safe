@@ -132,6 +132,7 @@ public class UiFlowTest {
 
     @Test
     public void walkThroughTheApp() throws Exception {
+        SafeApp.app.prefs.edit().putBoolean(SnowView.PREF, false).commit(); // the snow has its own test
         ActivityController<MainActivity> ctl = Robolectric.buildActivity(MainActivity.class).setup();
         MainActivity a = ctl.get();
         SafeCoreTest.TestBinder phone = new SafeCoreTest.TestBinder();

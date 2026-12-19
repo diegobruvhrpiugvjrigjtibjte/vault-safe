@@ -15,14 +15,16 @@ val releaseProps = Properties().apply {
 
 android {
     namespace = "com.vaultsemplice.safe"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.vaultsemplice.safe"
+        // Google Play uses come.VaultSafe. The APK on GitHub keeps the id of version 1.0.0, so it installs
+        // as an update: ./gradlew :app:assembleRelease -PgithubApk
+        applicationId = if (providers.gradleProperty("githubApk").isPresent) "com.vaultsemplice.safe" else "come.VaultSafe"
         minSdk = 30
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "1.0.2"
     }
 
     compileOptions {

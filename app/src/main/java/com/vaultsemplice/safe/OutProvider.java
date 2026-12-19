@@ -18,7 +18,7 @@ import java.io.IOException;
  * Not exported: only apps that receive a one-time permission in an intent can read it.
  */
 public final class OutProvider extends ContentProvider {
-    static final String AUTHORITY = "com.vaultsemplice.safe.out";
+    static final String AUTHORITY = BuildConfig.APPLICATION_ID + ".out";
 
     static Uri uriFor(File file, File cacheDir) {
         String rel = cacheDir.toURI().relativize(file.toURI()).getPath();

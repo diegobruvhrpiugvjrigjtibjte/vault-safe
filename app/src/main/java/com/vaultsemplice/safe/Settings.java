@@ -137,6 +137,9 @@ final class Settings {
             a.applyTheme();
             show();
         }), ui.top(10));
+        look.addView(ui.switchRow(L.t("Snow on the buttons", "Neve sui tasti"),
+            L.t("Starts on its own from 1 December to 6 January.", "Parte da sola dal 1º dicembre al 6 gennaio."),
+            SnowView.enabled(a, a.app.prefs), (b, on) -> a.snow.choose(a.app.prefs, on)), ui.top(10));
         body.addView(look, ui.section());
 
         // about

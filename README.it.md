@@ -87,4 +87,6 @@ Il nome del pacchetto è `come.VaultSafe` per Google Play; l'APK pubblicato qui 
 
 ## Licenza
 
-[AGPL-3.0](LICENSE), come Vault Semplice. Segnalazioni di sicurezza: vedi [SECURITY.md](SECURITY.md).
+Copyright 2026 Diego Lacarbonara. Il codice è pubblico perché chiunque possa controllare cosa fa Vault Safe, ma non è open source: è distribuito con la [licenza PolyForm Noncommercial 1.0.0](LICENSE), come Vault Semplice, con [permessi aggiuntivi](PERMISSIONS.md). L'app ufficiale è gratis per tutti, anche per lavoro; chiunque può leggere e provare il codice; le descrizioni del formato dei file valgono anche con CC BY 4.0. Mettere il codice in un prodotto o servizio che fa guadagnare richiede una [licenza commerciale](COMMERCIAL.md). La versione 1.0.3 e le precedenti sono state rilasciate con la GNU AGPL v3 e la mantengono.
+
+Segnalazioni di sicurezza: vedi [SECURITY.md](SECURITY.md). Inviando un contributo accetti che Diego Lacarbonara possa distribuirlo con la licenza di questo repository e con licenze commerciali.

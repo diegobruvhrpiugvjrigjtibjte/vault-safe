@@ -21,7 +21,11 @@ The code of Vault Semplice is public so that anyone can check what it does. It i
 
 ## How to get one
 
-Write to **info@vaultsemplice.com** with the name of your company, what you want to build and roughly how many people will use it. You will get an answer with the terms and the price, which depend on the use.
+Write to **info@vaultsemplice.com** with the name of your company, what you want to build and roughly how many people will use it. You will get an answer with the terms and the price, which depend on the use. Indicative prices, from €490 a year for small businesses, are at https://vaultsemplice.com/license#prices.
+
+## Support
+
+Support covers only the current versions of the code and of the official apps. Companies with a commercial license get support on the integration, as in their plan. The versions released under the GNU AGPL v3 or the MIT License get no support: no answers, no fixes and no security updates. Whoever uses them, company or person, does so on their own.
 
 ## Earlier versions
 
@@ -50,7 +54,11 @@ Il codice di Vault Semplice è pubblico perché chiunque possa controllare cosa 
 
 ## Come ottenerla
 
-Scrivi a **info@vaultsemplice.com** con il nome della tua azienda, cosa vuoi costruire e più o meno quante persone lo useranno. Riceverai una risposta con le condizioni e il prezzo, che dipendono dall'uso.
+Scrivi a **info@vaultsemplice.com** con il nome della tua azienda, cosa vuoi costruire e più o meno quante persone lo useranno. Riceverai una risposta con le condizioni e il prezzo, che dipendono dall'uso. I prezzi indicativi, da 490 € l'anno per le piccole imprese, sono su https://vaultsemplice.com/license#prices.
+
+## Assistenza
+
+L'assistenza riguarda solo le versioni attuali del codice e delle app ufficiali. Le aziende con licenza commerciale hanno assistenza sull'integrazione, come previsto dal loro piano. Le versioni rilasciate con la GNU AGPL v3 o con la licenza MIT non hanno assistenza: niente risposte, correzioni o aggiornamenti di sicurezza. Chi le usa, azienda o persona, lo fa per conto suo.
 
 ## Versioni precedenti
 

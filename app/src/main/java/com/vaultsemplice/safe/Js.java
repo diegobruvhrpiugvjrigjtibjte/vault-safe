@@ -114,10 +114,19 @@ final class Js {
 
     // ------------------------------------------------------------- reading
 
+    /** new JSONObject(text) for text that came from a file: thousands of nested brackets are an invalid file, not a crash. */
+    static JSONObject object(String text) throws org.json.JSONException {
+        try {
+            return new JSONObject(text);
+        } catch (StackOverflowError tooDeep) {
+            throw new org.json.JSONException("Too many nested values");
+        }
+    }
+
     static JSONObject parse(String text) throws VaultException {
         try {
             if (text != null && !text.isEmpty() && text.charAt(0) == '\uFEFF') text = text.substring(1);
-            return new JSONObject(text);
+            return object(text);
         } catch (Exception error) {
             throw new VaultException("invalid", "Not a valid vault file.");
         }

@@ -146,16 +146,17 @@ final class SafeStore {
     }
 
     /** Opens with a master key obtained from the keyring. */
-    void open(byte[] mk) throws Exception {
+    synchronized void open(byte[] mk) throws Exception {
         master = mk.clone();
         loadIndex();
     }
 
-    byte[] masterCopy() {
+    synchronized byte[] masterCopy() {
         return master == null ? null : master.clone();
     }
 
-    void lock() {
+    /** Waits for a key being derived or an index being written: a wiped key must never encrypt anything. */
+    synchronized void lock() {
         if (master != null) Arrays.fill(master, (byte) 0);
         master = null;
         items.clear();
@@ -163,16 +164,17 @@ final class SafeStore {
 
     // ------------------------------------------------------------------ keys
 
-    private byte[] indexKey() throws Exception {
+    private synchronized byte[] indexKey() throws Exception {
+        requireOpen();
         return VaultKdf.hkdf32("HmacSHA256", master, new byte[32], "VSSAFE index key v1".getBytes(StandardCharsets.US_ASCII));
     }
 
-    byte[] itemKey(String id) throws Exception {
+    synchronized byte[] itemKey(String id) throws Exception {
         requireOpen();
         return VaultKdf.hkdf32("HmacSHA256", master, Keyring.unhex(id), "VSSAFE item key v1".getBytes(StandardCharsets.US_ASCII));
     }
 
-    byte[] thumbKey(String id) throws Exception {
+    synchronized byte[] thumbKey(String id) throws Exception {
         requireOpen();
         return VaultKdf.hkdf32("HmacSHA256", master, Keyring.unhex(id), "VSSAFE thumb key v1".getBytes(StandardCharsets.US_ASCII));
     }
@@ -446,7 +448,7 @@ final class SafeStore {
     }
 
     static String cleanName(String name) {
-        String n = name == null ? "" : name.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", "_").trim();
+        String n = name == null ? "" : name.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f\\x7f-\\x9f\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069]", "_").trim();
         if (n.isEmpty() || n.equals(".") || n.equals("..")) n = "file";
         return n.length() > 180 ? n.substring(0, 180) : n;
     }

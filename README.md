@@ -5,7 +5,7 @@
 <p align="center">An encrypted safe for your Android phone: photos, videos, documents, music and notes,<br>opened with your password, fingerprint, PIN or pattern.</p>
 
 <p align="center">
-  <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.3/VaultSafe-1.0.3-Android.apk"><b>Download the APK (1.0.3)</b></a> ·
+  <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.4/VaultSafe-1.0.4-Android.apk"><b>Download the APK (1.0.4)</b></a> ·
   <a href="https://safe.vaultsemplice.com">Website</a> ·
   <a href="README.it.md">Italiano</a> ·
   <a href="FORMAT.md">File format</a>
@@ -54,15 +54,15 @@ Every file gets its own key (HKDF-SHA-256 from the master key) and is encrypted 
 
 ## Install
 
-1. Download [VaultSafe-1.0.3-Android.apk](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.3/VaultSafe-1.0.3-Android.apk) on the phone.
+1. Download [VaultSafe-1.0.4-Android.apk](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.4/VaultSafe-1.0.4-Android.apk) on the phone.
 2. Open it and allow installs from this source when Android asks.
 3. Open Vault Safe, choose a master password and, if you want, fingerprint, PIN or pattern.
 
-Version 1.0.3 installs over 1.0.0 and 1.0.2 and keeps your safe. Make a `.vsafe` backup first anyway.
+Version 1.0.4 installs over 1.0.0, 1.0.2 and 1.0.3 and keeps your safe. Make a `.vsafe` backup first anyway.
 
 Android 11 or newer. The app shows no permission requests: it uses only biometrics and vibration.
 
-Check the download: the SHA-256 of the APK is in [SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.3/SHA256SUMS.txt). The SHA-256 of the signing certificate is
+Check the download: the SHA-256 of the APK is in [SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.0.4/SHA256SUMS.txt). The SHA-256 of the signing certificate is
 `e6:2e:a1:6f:31:87:ad:de:de:c3:5a:49:70:01:d7:12:05:ad:88:8b:a8:c7:33:d6:ac:37:15:6a:d4:5c:4e:12`.
 
 ## Limits
@@ -72,7 +72,7 @@ Check the download: the SHA-256 of the APK is in [SHA256SUMS.txt](https://github
 - While the safe is open, what is on the screen can be seen by whoever holds the phone, and by malware with accessibility access.
 - Files you export, share or open with another app leave the safe as copies; the app deletes its temporary copies when it locks, not the ones other apps make.
 - `.vault` exports are made in memory and are limited to 200 MB per file.
-- Version 1.0.3 has automated tests (encryption, file format, interface flow) but has been tried on few real phones so far.
+- Version 1.0.4 has automated tests (encryption, file format, interface flow) but has been tried on few real phones so far.
 
 ## Build
 

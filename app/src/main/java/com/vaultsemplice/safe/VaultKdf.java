@@ -127,6 +127,9 @@ final class VaultKdf {
 
     /** AES-GCM with a 128-bit tag appended to the ciphertext (the Web Crypto layout). */
     static byte[] gcm(boolean encrypt, byte[] key, byte[] iv, byte[] aad, byte[] data) throws Exception {
+        // fields read from a damaged file: the same answers on every Android version
+        if (iv == null || iv.length != 12) throw new VaultException("invalid", "Invalid nonce.");
+        if (!encrypt && data.length < 16) throw new javax.crypto.AEADBadTagException("Too short");
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(encrypt ? Cipher.ENCRYPT_MODE : Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(128, iv));
         if (aad != null) cipher.updateAAD(aad);

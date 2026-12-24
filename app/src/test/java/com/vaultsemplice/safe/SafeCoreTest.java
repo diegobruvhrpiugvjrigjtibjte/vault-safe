@@ -393,4 +393,82 @@ public class SafeCoreTest {
         c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(128, iv));
         return c.doFinal(data);
     }
+
+    /** Locking while files are being added: nothing may be written with a wiped key, nothing already added is lost. */
+    @Test
+    public void lockingDuringAnImportNeverLosesFiles() throws Exception {
+        for (int round = 0; round < 12; round++) {
+            File dir = new File(tempDir("race"), "safe");
+            SafeStore s = new SafeStore(dir);
+            s.create(PASSWORD);
+            byte[] mk = s.masterCopy();
+            java.util.concurrent.atomic.AtomicInteger added = new java.util.concurrent.atomic.AtomicInteger();
+            Thread t = new Thread(() -> {
+                try {
+                    for (int i = 0; i < 400; i++) {
+                        s.addBytes(randomBytes(50, i), "f" + i + ".bin", null, null);
+                        added.incrementAndGet();
+                    }
+                } catch (Exception locked) {
+                    // the safe was locked: the rest is simply not added
+                }
+            });
+            t.start();
+            Thread.sleep(15 + round * 7);
+            s.lock();
+            t.join();
+            SafeStore again = new SafeStore(dir);
+            again.loadKeyring();
+            again.open(mk);
+            assertTrue(again.items().size() >= added.get());
+            for (SafeStore.Item it : again.items()) assertEquals(50, again.read(it).length);
+            assertEquals(again.items().size(), new File(dir, "items").list().length);
+            SafeStore.deleteTree(dir);
+        }
+    }
+
+    /** Damaged safe files, keyrings and backups: a clear error, never other content or a crash. */
+    @Test
+    public void damagedSafeFilesAndBackups() throws Exception {
+        Random r = new Random(24);
+        File dir = new File(tempDir("fuzz"), "safe");
+        SafeStore s = new SafeStore(dir);
+        s.create(PASSWORD);
+        byte[] data = randomBytes(300_000, 5);
+        SafeStore.Item it = s.addBytes(data, "a.bin", null, null);
+        byte[] good = Files.readAllBytes(s.file(it).toPath());
+        byte[] key = s.itemKey(it.id);
+        ByteArrayOutputStream zip = new ByteArrayOutputStream();
+        SafeBackup.write(s, zip, null);
+        String ring = new String(Files.readAllBytes(s.keyringFile().toPath()), StandardCharsets.UTF_8);
+        File f = new File(tempDir("fuzz"), "x.vss"), out = new File(tempDir("fuzz"), "out");
+        for (int i = 0; i < 1500; i++) {
+            byte[] bad = good.clone();
+            if (i % 3 == 0) bad = Arrays.copyOf(bad, r.nextInt(bad.length));
+            else for (int k = 0; k <= r.nextInt(4); k++) bad[i % 2 == 0 ? r.nextInt(400) : r.nextInt(bad.length)] ^= (byte) (1 + r.nextInt(255));
+            Files.write(f.toPath(), bad);
+            try {
+                assertArrayEquals(data, SafeFile.readAll(f, key));
+            } catch (VaultException | java.io.IOException expected) {
+                // refused
+            }
+            StringBuilder b = new StringBuilder(ring);
+            b.setCharAt(r.nextInt(b.length()), (char) (32 + r.nextInt(90)));
+            try {
+                Keyring.parse(b.toString());
+            } catch (VaultException expected) {
+                // refused
+            }
+            if (i % 10 == 0) {
+                byte[] z = zip.toByteArray();
+                if (i % 20 == 0) z = Arrays.copyOf(z, r.nextInt(z.length)); else z[r.nextInt(z.length)] ^= (byte) (1 + r.nextInt(255));
+                try {
+                    SafeBackup.extract(new ByteArrayInputStream(z), out);
+                } catch (VaultException | java.io.IOException | org.json.JSONException expected) {
+                    // refused
+                }
+                for (String n : out.list()) assertTrue(n, Arrays.asList("items", "thumbs", SafeBackup.MANIFEST, SafeStore.KEYRING, SafeStore.INDEX).contains(n));
+            }
+        }
+    }
 }

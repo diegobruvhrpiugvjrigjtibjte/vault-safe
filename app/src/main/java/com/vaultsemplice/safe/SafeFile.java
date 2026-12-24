@@ -56,7 +56,8 @@ final class SafeFile {
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         long total = 0;
         boolean ok = false;
-        try (OutputStream os = new java.io.BufferedOutputStream(new java.io.FileOutputStream(out), 1 << 16)) {
+        try (java.io.FileOutputStream file = new java.io.FileOutputStream(out);
+             OutputStream os = new java.io.BufferedOutputStream(file, 1 << 16)) {
             os.write(fixed);
             cipher.init(Cipher.ENCRYPT_MODE, spec, new GCMParameterSpec(128, nonce(prefix, 0xFFFFFFFFL)));
             cipher.updateAAD(fixed);
@@ -84,6 +85,9 @@ final class SafeFile {
             }
             Arrays.fill(current, (byte) 0);
             Arrays.fill(next, (byte) 0);
+            // really on the storage before anyone deletes the original
+            os.flush();
+            file.getFD().sync();
             ok = true;
         } finally {
             if (!ok) out.delete();

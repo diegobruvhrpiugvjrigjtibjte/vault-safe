@@ -1059,7 +1059,7 @@ final class Home {
             SafeStore.Item it = items.get(0);
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
-            i.setType(it.mime);
+            i.setType(SafeStore.NOTE.equals(it.kind) ? "text/plain" : saveMime(it.name, it.mime));
             i.putExtra(Intent.EXTRA_TITLE, SafeStore.NOTE.equals(it.kind) ? it.name + ".txt" : it.name);
             a.launch(i, (code, data) -> {
                 if (code == Activity.RESULT_OK && data != null && data.getData() != null) writeOut(items, data.getData(), false);
@@ -1069,6 +1069,15 @@ final class Home {
         a.launch(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), (code, data) -> {
             if (code == Activity.RESULT_OK && data != null && data.getData() != null) writeOut(items, data.getData(), true);
         });
+    }
+
+    /** Android adds an extension when the type does not match the name: then the generic type keeps the name as it is. */
+    static String saveMime(String name, String mime) {
+        String type = mime == null || mime.isEmpty() ? "application/octet-stream" : mime;
+        int dot = name.lastIndexOf('.');
+        if (dot <= 0 || dot == name.length() - 1) return type;
+        String known = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT));
+        return type.equals(known) ? type : "application/octet-stream";
     }
 
     private void writeOut(List<SafeStore.Item> items, Uri target, boolean folder) {
@@ -1084,7 +1093,7 @@ final class Home {
                     if (folder) {
                         Uri parent = DocumentsContract.buildDocumentUriUsingTree(target, DocumentsContract.getTreeDocumentId(target));
                         String n = SafeStore.NOTE.equals(it.kind) ? it.name + ".txt" : it.name;
-                        dest = DocumentsContract.createDocument(a.getContentResolver(), parent, SafeStore.NOTE.equals(it.kind) ? "text/plain" : it.mime, n);
+                        dest = DocumentsContract.createDocument(a.getContentResolver(), parent, SafeStore.NOTE.equals(it.kind) ? "text/plain" : saveMime(it.name, it.mime), n);
                     }
                     try (OutputStream out = a.getContentResolver().openOutputStream(dest, "wt"); SafeFile.Reader r = store().reader(it)) {
                         r.copyTo(out, w -> !busy.cancelled);

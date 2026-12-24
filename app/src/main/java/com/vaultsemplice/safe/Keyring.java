@@ -87,7 +87,10 @@ final class Keyring {
 
     static void writeAtomic(File file, byte[] bytes) throws Exception {
         File tmp = new File(file.getPath() + ".tmp");
-        Files.write(tmp.toPath(), bytes);
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+            out.write(bytes);
+            out.getFD().sync();
+        }
         try {
             Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (Exception e) {

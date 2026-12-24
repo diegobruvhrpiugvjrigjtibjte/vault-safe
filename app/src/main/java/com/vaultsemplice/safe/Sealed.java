@@ -73,7 +73,7 @@ final class Sealed {
         if (n < 2 || n > MAX_META || 4 + n > plain.length) throw bad();
         JSONObject meta;
         try {
-            meta = new JSONObject(new String(plain, 4, (int) n, StandardCharsets.UTF_8));
+            meta = Js.object(new String(plain, 4, (int) n, StandardCharsets.UTF_8));
         } catch (Exception error) {
             throw bad();
         }

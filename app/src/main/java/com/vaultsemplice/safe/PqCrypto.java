@@ -166,7 +166,7 @@ final class PqCrypto {
 
     static PublicKey importPublicKey(String text) throws VaultException {
         try {
-            JSONObject x = new JSONObject(Js.extractJsonObject(text));
+            JSONObject x = Js.object(Js.extractJsonObject(text));
             if (!PUBLIC_FORMAT.equals(Js.getStr(x, "format"))) throw new IllegalArgumentException();
             int v = Js.getInt(x, "version", 0);
             String alg = Js.getStr(x, "algorithm");
@@ -230,7 +230,7 @@ final class PqCrypto {
 
     static KeyInfo inspectPrivateKey(String text) throws VaultException {
         try {
-            JSONObject x = new JSONObject(Js.extractJsonObject(text));
+            JSONObject x = Js.object(Js.extractJsonObject(text));
             int v = Js.getInt(x, "version", 0);
             String alg = Js.getStr(x, "algorithm");
             boolean ok = PRIVATE_FORMAT.equals(Js.getStr(x, "format"))
@@ -250,7 +250,7 @@ final class PqCrypto {
     /** Returns the unlocked key pair of a .vspriv file (any version), or throws if the password or file is wrong. */
     static KeyPair unlockPrivateKey(String text, String password) throws Exception {
         KeyInfo info = inspectPrivateKey(text);
-        JSONObject x = new JSONObject(Js.extractJsonObject(text));
+        JSONObject x = Js.object(Js.extractJsonObject(text));
         if (!PROTECTION.equals(Js.getStr(x, "protection"))) throw unlockFailed();
         VaultKdf.Argon2 p = VaultKdf.Argon2.fromJson(x.optJSONObject("argon2"));
         byte[] salt;
@@ -492,7 +492,7 @@ final class PqCrypto {
             long n = ByteBuffer.wrap(b, 8, 4).getInt() & 0xFFFFFFFFL;
             if (n <= 0 || n > MAX_HEADER || 12 + n > b.length) throw new IllegalArgumentException();
             byte[] hb = Arrays.copyOfRange(b, 12, 12 + (int) n);
-            JSONObject h = new JSONObject(new String(hb, StandardCharsets.UTF_8));
+            JSONObject h = Js.object(new String(hb, StandardCharsets.UTF_8));
             JSONObject a = h.optJSONObject("algorithms");
             boolean good = v3
                 ? Integer.valueOf(3).equals(Js.getInt(h, "version")) && HYBRID.equals(Js.getStr(a, "kem")) && "HKDF-SHA-512".equals(Js.getStr(a, "kdf"))

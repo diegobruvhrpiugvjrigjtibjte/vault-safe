@@ -271,7 +271,7 @@ final class VaultCrypto {
             }
             JSONObject header;
             try {
-                header = new JSONObject(headerText);
+                header = Js.object(headerText);
             } catch (Exception error) {
                 throw new VaultException("invalid", "Invalid vault header.");
             }

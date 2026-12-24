@@ -157,10 +157,10 @@ final class SafeBackup {
         for (String sub : new String[] {"items", "thumbs"}) {
             File[] files = new File(extracted, sub).listFiles();
             if (files == null) continue;
-            for (File f : files) Files.move(f.toPath(), new File(new File(safeDir, sub), f.getName()).toPath());
+            for (File f : files) Files.move(f.toPath(), new File(new File(safeDir, sub), f.getName()).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
         File index = new File(extracted, SafeStore.INDEX);
-        if (index.isFile()) Files.move(index.toPath(), new File(safeDir, SafeStore.INDEX).toPath());
+        if (index.isFile()) Files.move(index.toPath(), new File(safeDir, SafeStore.INDEX).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         Files.move(new File(extracted, SafeStore.KEYRING).toPath(), new File(safeDir, SafeStore.KEYRING).toPath());
         SafeStore.deleteTree(extracted);
     }

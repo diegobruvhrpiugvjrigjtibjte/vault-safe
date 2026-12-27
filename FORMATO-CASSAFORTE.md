@@ -25,6 +25,12 @@ sali, parametri e testi cifrati:
 | `pat` | sequenza (punti 0-8, almeno 4) | come il PIN, con il prefisso "pat:" |
 | `bio` | impronta o volto | AES-256-GCM con una chiave del Keystore utilizzabile solo dopo una biometria forte; Android la distrugge se si aggiunge un'impronta |
 
+Sul computer (Windows, macOS, Linux) i file sono gli stessi. Cambia chi sigilla i codici corti e la biometria:
+
+- `pin`, `pat`: il secondo strato è DPAPI su Windows, una chiave del Portachiavi su macOS, una del portachiavi di sistema su Linux (GNOME Keyring o KWallet) al posto del Keystore Android.
+- `bio` con `type: "hello"`: una chiave RSA di Windows Hello di nome `VaultSafe-<safeId>` firma `challenge` (32 byte casuali, PKCS#1 v1.5, SHA-256: la firma è sempre la stessa); HKDF-SHA-256(firma, sale = challenge, info = "VSSAFE hello v1") apre la copia.
+- `bio` con `type: "touchid"`: `key` è una chiave P-256 sigillata dal Secure Enclave (biometryCurrentSet), `peer` una chiave pubblica la cui metà privata è stata buttata; HKDF-SHA-256(ECDH, sale = safeId, info = "VSSAFE touchid v1") apre la copia.
+
 AAD di ogni copia: `VSSAFE-WRAP-1:<metodo>:<safeId>` (le copie non si possono scambiare fra cassaforti).
 PIN e sequenza: 5 tentativi, poi la copia viene cancellata e serve la password. Dopo 5 errori di fila (qualsiasi
 metodo) attese crescenti: 30 s, 1, 2, 4... minuti, al massimo un'ora. Facoltativo: cancellazione dopo 10 password

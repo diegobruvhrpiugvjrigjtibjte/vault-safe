@@ -24,6 +24,12 @@ A random 32-byte master key (MK) encrypts everything. `keyring.json` is plain JS
 | `pat` | pattern (dots 0-8, at least 4) | like the PIN, with the "pat:" prefix |
 | `bio` | fingerprint or face | AES-256-GCM with a Keystore key usable only after strong biometrics; Android destroys it when a fingerprint is added |
 
+On the computer (Windows, macOS, Linux) the files are the same. What changes is who seals the short codes and the biometrics:
+
+- `pin`, `pat`: the second layer is DPAPI on Windows, a Keychain key on macOS, a system keyring key on Linux (GNOME Keyring or KWallet) instead of the Android Keystore.
+- `bio` with `type: "hello"`: a Windows Hello RSA key named `VaultSafe-<safeId>` signs `challenge` (32 random bytes, PKCS#1 v1.5, SHA-256: always the same signature); HKDF-SHA-256(signature, salt = challenge, info = "VSSAFE hello v1") opens the copy.
+- `bio` with `type: "touchid"`: `key` is a P-256 key sealed by the Secure Enclave (biometryCurrentSet), `peer` a public key whose private half was thrown away; HKDF-SHA-256(ECDH, salt = safeId, info = "VSSAFE touchid v1") opens the copy.
+
 AAD of every copy: `VSSAFE-WRAP-1:<method>:<safeId>` (copies cannot be swapped between safes).
 PIN and pattern: 5 attempts, then the copy is deleted and the password is needed. After 5 failures in a row (any method) the waits grow: 30 s, 1, 2, 4... minutes, at most one hour. Optional: erase after 10 wrong passwords. The last 50 wrong attempts (time and method) stay in `log`.
 Changing the password re-encrypts only MK, never the files.
@@ -56,8 +62,8 @@ Every block is block size + 16 bytes of tag; only the last one can be shorter (e
 
 ## Backups (.vsafe)
 
-An uncompressed ZIP with `vault-safe-backup.json`, `keyring.json` without the phone-bound methods (PIN, pattern, biometrics, counters), `index.bin`, `items/`, `thumbs/`: the files stay encrypted as they are.
-It opens only with the master password the safe had when the backup was made, on any phone.
+An uncompressed ZIP with `vault-safe-backup.json`, `keyring.json` without the methods bound to one device (PIN, pattern, biometrics, counters), `index.bin`, `items/`, `thumbs/`: the files stay encrypted as they are.
+It opens only with the master password the safe had when the backup was made, on any computer or phone.
 Restore: on a new phone the backup becomes the safe; on an existing safe the items are encrypted again with its keys (items with an id that is already there are skipped).
 
 ## Exchange with the other Vault Semplice apps

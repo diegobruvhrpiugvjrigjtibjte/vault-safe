@@ -1,0 +1,34 @@
+{
+  "name": "vault-safe-desktop",
+  "productName": "Vault Safe",
+  "version": "1.1.0",
+  "description": "Vault Safe for Windows, macOS and Linux: an encrypted safe for photos, videos, documents and notes. Works offline.",
+  "main": "app/main.cjs",
+  "type": "module",
+  "private": true,
+  "author": "Diego Lacarbonara",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "test": "node --test test/core.test.mjs",
+    "selftest": "node build.mjs && node test/selftest.mjs"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.0.1",
+    "@noble/post-quantum": "^0.5.4",
+    "hash-wasm": "^4.12.0",
+    "libheif-js": "1.19",
+    "pdfjs-dist": "^5.4.0",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@electron/fuses": "^2.0.0",
+    "@electron/get": "^5.1.0",
+    "electron": "^45.8.2",
+    "esbuild": "^0.25.0",
+    "plist": "^5.1.1",
+    "resedit": "^3.0.0",
+    "tar-stream": "^3.2.2"
+  }
+}

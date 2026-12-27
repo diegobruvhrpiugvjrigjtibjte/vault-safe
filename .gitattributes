@@ -1,0 +1,2 @@
+desktop/**/*.sh text eol=lf
+desktop/**/*.cmd text eol=crlf

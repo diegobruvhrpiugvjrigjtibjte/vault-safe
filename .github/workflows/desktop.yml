@@ -1,0 +1,102 @@
+# Builds Vault Safe for Windows, macOS and Linux from this source, then installs every file and uses the app like a person would
+# (desktop/src/main/selftest.mjs). The files of the release are the ones made here.
+name: desktop
+on:
+  workflow_dispatch:
+  push:
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: desktop
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm test
+      - run: node build.mjs
+      - run: dotnet build setup -c Release -nologo
+      - run: |
+          native\hello\build.cmd x64 && native\hello\build.cmd arm64
+        shell: cmd
+      - run: node package.mjs x64
+      - run: node package.mjs arm64
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: desktop/dist/*.exe, compression-level: 0 }
+  windows-test:
+    needs: windows
+    strategy: { fail-fast: false, matrix: { include: [ { os: windows-2025, a: x64 }, { os: windows-2022, a: x64 }, { os: windows-11-arm, a: ARM64 } ] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: desktop/dist }
+      - shell: pwsh
+        run: |
+          $p = Start-Process (Get-Item dist/*-${{ matrix.a }}-setup.exe) -ArgumentList '/S' -PassThru -Wait; if ($p.ExitCode) { throw 'setup' }
+          $d = "$env:LOCALAPPDATA\Programs\Vault Safe"; (Get-Item "$d\Vault Safe.exe").VersionInfo.FileVersion
+          node test/selftest.mjs "$d\Vault Safe.exe" --real-key; if ($LASTEXITCODE) { throw 'self-test' }
+          $p = Start-Process "$d\Uninstall Vault Safe.exe" -ArgumentList '/uninstall', '/S' -PassThru -Wait; Start-Sleep 6; if (Test-Path $d) { throw 'uninstall' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "test-${{ matrix.os }}", path: "~/AppData/Local/Temp/vault-safe-selftest-*/*.*" }
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15, a: arm64 }, { os: macos-15-intel, a: x64 } ] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm test
+      - run: node build.mjs && node package.mjs ${{ matrix.a }}
+      - run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/vs dist/*.dmg; cp -R "/tmp/vs/Vault Safe.app" /Applications/; hdiutil detach /tmp/vs
+          codesign --verify --deep --strict --verbose=2 "/Applications/Vault Safe.app"; "/Applications/Vault Safe.app/Contents/Resources/native/vault-safe-touchid" check || true
+          TMPDIR=/tmp node test/selftest.mjs "/Applications/Vault Safe.app/Contents/MacOS/Vault Safe" --real-key
+      - uses: actions/upload-artifact@v4
+        with: { name: "mac-${{ matrix.a }}", path: desktop/dist/*.dmg, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "test-${{ matrix.os }}", path: "/tmp/vault-safe-selftest-*/*.*" }
+  linux:
+    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-22.04, a: x64 }, { os: ubuntu-22.04-arm, a: arm64 } ] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm test
+      - run: node build.mjs && node package.mjs ${{ matrix.a }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "linux-${{ matrix.a }}", path: desktop/dist/*.tar.gz, compression-level: 0 }
+  linux-test:
+    needs: linux
+    strategy: { fail-fast: false, matrix: { include: [ { os: ubuntu-24.04, a: x64 }, { os: ubuntu-22.04, a: x64 }, { os: ubuntu-24.04-arm, a: arm64 } ] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: "linux-${{ matrix.a }}", path: desktop/dist }
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb gnome-keyring dbus-x11 libsecret-1-0 libgtk-3-0 libnss3 libgbm1 fonts-liberation >/dev/null
+          sudo apt-get install -y -qq libasound2t64 >/dev/null || sudo apt-get install -y -qq libasound2 >/dev/null
+          cd dist; tar xzf *.tar.gz; VaultSafe-*/install.sh; cd ..
+          desktop-file-validate ~/.local/share/applications/vault-safe.desktop || true
+      - name: With the system keyring
+        run: |
+          dbus-run-session -- sh -c 'printf "\n" | gnome-keyring-daemon --unlock --components=secrets >/dev/null; TMPDIR=/tmp xvfb-run -a -s "-screen 0 1400x1000x24" node test/selftest.mjs ~/.local/bin/vault-safe --real-key --password-store=gnome-libsecret'
+      - run: ~/.local/share/vault-safe-app/uninstall.sh; test ! -e ~/.local/share/vault-safe-app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "test-${{ matrix.os }}", path: "/tmp/vault-safe-selftest-*/*.*" }

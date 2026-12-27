@@ -4,3 +4,12 @@ build/
 local.properties
 *.iml
 app/build/
+
+desktop/node_modules/
+desktop/app/
+desktop/dist/
+desktop/native/out/
+desktop/native/hello/obj/
+desktop/setup/bin/
+desktop/setup/obj/
+!desktop/build/

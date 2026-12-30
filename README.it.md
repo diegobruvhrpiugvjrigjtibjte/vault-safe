@@ -29,12 +29,12 @@ Vault Safe è l'app sorella di [Vault Semplice](https://vaultsemplice.com). Vaul
 
 | Sistema | File |
 |---|---|
-| Windows 10 e 11 | [x64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-Windows-x64-setup.exe) · [ARM64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-Windows-ARM64-setup.exe) |
-| macOS 13 o successivo | [Apple silicon](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-macOS-Apple-silicon.dmg) · [Intel](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-macOS-Intel.dmg) |
-| Linux (Ubuntu 22.04, Debian 12, Fedora o più recenti) | [x64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-Linux-x64.tar.gz) · [ARM64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-Linux-arm64.tar.gz) |
-| Android 11 o successivo | [APK 1.0.5](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.0.5-Android.apk) |
+| Windows 10 e 11 | [x64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.2/VaultSafe-1.1.2-Windows-x64-setup.exe) · [ARM64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.2/VaultSafe-1.1.2-Windows-ARM64-setup.exe) |
+| macOS 13 o successivo | [Apple silicon](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.2/VaultSafe-1.1.2-macOS-Apple-silicon.dmg) · [Intel](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.2/VaultSafe-1.1.2-macOS-Intel.dmg) |
+| Linux (Ubuntu 22.04, Debian 12, Fedora o più recenti) | [x64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.2/VaultSafe-1.1.2-Linux-x64.tar.gz) · [ARM64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.2/VaultSafe-1.1.2-Linux-arm64.tar.gz) |
+| Android 11 o successivo | [APK 1.0.5](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.2/VaultSafe-1.0.5-Android.apk) |
 
-[SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/SHA256SUMS.txt) contiene l'impronta di ogni file. Guida passo per passo, anche per gli avvisi di Windows e macOS: [safe.vaultsemplice.com](https://safe.vaultsemplice.com/?lang=it#install). Su macOS e Linux un solo comando fa tutto e controlla il file:
+[SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.2/SHA256SUMS.txt) contiene l'impronta di ogni file. Guida passo per passo, anche per gli avvisi di Windows e macOS: [safe.vaultsemplice.com](https://safe.vaultsemplice.com/?lang=it#install). Su macOS e Linux un solo comando fa tutto e controlla il file:
 
 ```
 curl -fsSL https://safe.vaultsemplice.com/install.sh | sh
@@ -84,7 +84,7 @@ Ogni file ha la sua chiave (HKDF-SHA-256 dalla chiave principale) ed è cifrato 
 
 ## Installazione su Android
 
-1. Scarica [VaultSafe-1.0.5-Android.apk](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.0.5-Android.apk) sul telefono.
+1. Scarica [VaultSafe-1.0.5-Android.apk](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.2/VaultSafe-1.0.5-Android.apk) sul telefono.
 2. Aprilo e consenti l'installazione da questa origine quando Android lo chiede.
 3. Apri Vault Safe, scegli una password principale e, se vuoi, impronta, PIN o sequenza.
 
@@ -92,7 +92,7 @@ La 1.0.5 si installa sopra le versioni precedenti e conserva la tua cassaforte. 
 
 Serve Android 11 o più recente. L'app non mostra richieste di permessi: usa solo biometria e vibrazione.
 
-Controlla il file: lo SHA-256 dell'APK è in [SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/SHA256SUMS.txt). Lo SHA-256 del certificato di firma è
+Controlla il file: lo SHA-256 dell'APK è in [SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.2/SHA256SUMS.txt). Lo SHA-256 del certificato di firma è
 `e6:2e:a1:6f:31:87:ad:de:de:c3:5a:49:70:01:d7:12:05:ad:88:8b:a8:c7:33:d6:ac:37:15:6a:d4:5c:4e:12`.
 
 ## Limiti

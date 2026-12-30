@@ -6,9 +6,10 @@ on:
     inputs:
       run: { description: Id of the desktop run, required: true }
       tag: { description: Tag of the draft release, required: true }
-permissions: { contents: write, actions: read }
+permissions: { contents: read }
 jobs:
   files:
+    permissions: { contents: write, actions: read }
     runs-on: ubuntu-24.04
     steps:
       - env:

@@ -29,12 +29,12 @@ Vault Safe is the companion app of [Vault Semplice](https://vaultsemplice.com). 
 
 | System | File |
 |---|---|
-| Windows 10 and 11 | [x64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.0/VaultSafe-1.1.0-Windows-x64-setup.exe) · [ARM64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.0/VaultSafe-1.1.0-Windows-ARM64-setup.exe) |
-| macOS 13 or later | [Apple silicon](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.0/VaultSafe-1.1.0-macOS-Apple-silicon.dmg) · [Intel](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.0/VaultSafe-1.1.0-macOS-Intel.dmg) |
-| Linux (Ubuntu 22.04, Debian 12, Fedora or newer) | [x64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.0/VaultSafe-1.1.0-Linux-x64.tar.gz) · [ARM64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.0/VaultSafe-1.1.0-Linux-arm64.tar.gz) |
-| Android 11 or later | [APK 1.0.4](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.0/VaultSafe-1.0.4-Android.apk) |
+| Windows 10 and 11 | [x64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-Windows-x64-setup.exe) · [ARM64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-Windows-ARM64-setup.exe) |
+| macOS 13 or later | [Apple silicon](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-macOS-Apple-silicon.dmg) · [Intel](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-macOS-Intel.dmg) |
+| Linux (Ubuntu 22.04, Debian 12, Fedora or newer) | [x64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-Linux-x64.tar.gz) · [ARM64](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.1.1-Linux-arm64.tar.gz) |
+| Android 11 or later | [APK 1.0.5](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.0.5-Android.apk) |
 
-[SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.0/SHA256SUMS.txt) has the checksum of every file. Step by step help, also for the warnings of Windows and macOS: [safe.vaultsemplice.com](https://safe.vaultsemplice.com/#install). On macOS and Linux one command does everything and checks the file:
+[SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/SHA256SUMS.txt) has the checksum of every file. Step by step help, also for the warnings of Windows and macOS: [safe.vaultsemplice.com](https://safe.vaultsemplice.com/#install). On macOS and Linux one command does everything and checks the file:
 
 ```
 curl -fsSL https://safe.vaultsemplice.com/install.sh | sh
@@ -84,15 +84,15 @@ Every file gets its own key (HKDF-SHA-256 from the master key) and is encrypted 
 
 ## Install on Android
 
-1. Download [VaultSafe-1.0.4-Android.apk](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.0/VaultSafe-1.0.4-Android.apk) on the phone.
+1. Download [VaultSafe-1.0.5-Android.apk](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/VaultSafe-1.0.5-Android.apk) on the phone.
 2. Open it and allow installs from this source when Android asks.
 3. Open Vault Safe, choose a master password and, if you want, fingerprint, PIN or pattern.
 
-Version 1.0.4 installs over 1.0.0, 1.0.2 and 1.0.3 and keeps your safe. Make a `.vsafe` backup first anyway.
+Version 1.0.5 installs over the earlier versions and keeps your safe. Make a `.vsafe` backup first anyway.
 
 Android 11 or newer. The app shows no permission requests: it uses only biometrics and vibration.
 
-Check the download: the SHA-256 of the APK is in [SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.0/SHA256SUMS.txt). The SHA-256 of the signing certificate is
+Check the download: the SHA-256 of the APK is in [SHA256SUMS.txt](https://github.com/diegobruvhrpiugvjrigjtibjte/vault-safe/releases/download/v1.1.1/SHA256SUMS.txt). The SHA-256 of the signing certificate is
 `e6:2e:a1:6f:31:87:ad:de:de:c3:5a:49:70:01:d7:12:05:ad:88:8b:a8:c7:33:d6:ac:37:15:6a:d4:5c:4e:12`.
 
 ## Limits
@@ -104,7 +104,7 @@ Check the download: the SHA-256 of the APK is in [SHA256SUMS.txt](https://github
 - Files you export, share or open with another app leave the safe as copies; the app deletes its temporary copies when it locks, not the ones other apps make.
 - `.vault` exports are made in memory and are limited to 200 MB per file.
 - The computer apps are built and used from start to finish by automated tests on Windows, macOS and Linux ([desktop workflow](.github/workflows/desktop.yml)). The real windows of Windows Hello and Touch ID and the webcam cannot be tried there. They have no paid certificate from Microsoft or Apple, so the system asks for a confirmation the first time.
-- Android 1.0.4 has automated tests (encryption, file format, interface flow) but has been tried on few real phones so far.
+- Android 1.0.5 has automated tests (encryption, file format, interface flow) but has been tried on few real phones so far.
 
 ## Build
 

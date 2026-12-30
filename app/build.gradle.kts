@@ -23,8 +23,8 @@ android {
         applicationId = if (providers.gradleProperty("githubApk").isPresent) "com.vaultsemplice.safe" else "come.VaultSafe"
         minSdk = 30
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.0.5"
     }
 
     compileOptions {

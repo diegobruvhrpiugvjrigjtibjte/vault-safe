@@ -1,0 +1,24 @@
+# Puts the files built and tested by desktop.yml in a draft release, without passing through a personal computer.
+#   gh workflow run release.yml -f run=<id of the desktop run> -f tag=v1.1.1
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: Id of the desktop run, required: true }
+      tag: { description: Tag of the draft release, required: true }
+permissions: { contents: write, actions: read }
+jobs:
+  files:
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ inputs.run }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          for a in windows mac-arm64 mac-x64 linux-x64 linux-arm64; do gh run download "$RUN" -n "$a" -D files; done
+          find files -name 'VaultSafe-*' -type f -exec mv -n {} . \;
+          sha256sum VaultSafe-*
+          test "$(ls VaultSafe-* | wc -l)" -eq 6
+          gh release upload "$TAG" VaultSafe-*

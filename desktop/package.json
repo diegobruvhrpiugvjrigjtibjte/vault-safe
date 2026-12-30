@@ -16,9 +16,9 @@
   },
   "dependencies": {
     "@noble/curves": "^2.0.1",
-    "@noble/post-quantum": "^0.5.4",
+    "@noble/post-quantum": "^0.8.1",
     "hash-wasm": "^4.12.0",
-    "libheif-js": "1.19",
+    "libheif-js": "1.23",
     "pdfjs-dist": "^6.5.438",
     "yauzl": "^3.4.0"
   },
@@ -26,8 +26,8 @@
     "@electron/fuses": "^2.0.0",
     "@electron/get": "^5.1.0",
     "electron": "^45.8.2",
-    "esbuild": "^0.25.0",
-    "plist": "^5.1.1",
+    "esbuild": "^0.28.2",
+    "plist": "^6.0.2",
     "resedit": "^3.0.0",
     "tar-stream": "^3.2.2"
   }

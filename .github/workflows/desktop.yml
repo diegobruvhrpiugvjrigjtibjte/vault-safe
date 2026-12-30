@@ -4,6 +4,7 @@ name: desktop
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ['desktop/**', '.github/workflows/desktop.yml']
 permissions:
   contents: read

@@ -2,7 +2,7 @@
 name: published
 on:
   workflow_dispatch:
-  push: { paths: [ .github/workflows/published.yml ] }
+  push: { branches: [main], paths: [ .github/workflows/published.yml ] }
 permissions: { contents: read }
 jobs:
   install:

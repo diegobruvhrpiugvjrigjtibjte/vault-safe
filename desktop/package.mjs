@@ -79,6 +79,15 @@ if (os === 'darwin') {
   const res = path.join(app, 'Contents', 'Resources');
   await lockDown(app); // before the program gets its own name
   fs.renameSync(path.join(app, 'Contents/MacOS/Electron'), path.join(app, 'Contents/MacOS/Vault Safe'));
+  // the helper processes too, or Activity Monitor calls them "Electron Helper"
+  const frameworks = path.join(app, 'Contents/Frameworks');
+  for (const f of fs.readdirSync(frameworks).filter((n) => n.startsWith('Electron Helper'))) {
+    const own = path.basename(f, '.app').replace('Electron', 'Vault Safe'); const dir = path.join(frameworks, `${own}.app`); fs.renameSync(path.join(frameworks, f), dir);
+    fs.renameSync(path.join(dir, 'Contents/MacOS', path.basename(f, '.app')), path.join(dir, 'Contents/MacOS', own));
+    const info = path.join(dir, 'Contents/Info.plist'); const h = require('plist').parse(fs.readFileSync(info, 'utf8')); const kind = /\((\w+)\)/.exec(own)?.[1];
+    Object.assign(h, { CFBundleName: own, CFBundleDisplayName: own, CFBundleExecutable: own, CFBundleIdentifier: `com.vaultsemplice.safe.desktop.helper${kind ? `.${kind}` : ''}`, CFBundleShortVersionString: VERSION, CFBundleVersion: VERSION });
+    fs.writeFileSync(info, require('plist').build(h));
+  }
   for (const f of fs.readdirSync(res)) if (f.endsWith('.lproj') && !KEEP.includes(f.replace('.lproj', ''))) fs.rmSync(path.join(res, f), { recursive: true });
   const plist = require('plist'); const file = path.join(app, 'Contents/Info.plist'); const p = plist.parse(fs.readFileSync(file, 'utf8'));
   Object.assign(p, {

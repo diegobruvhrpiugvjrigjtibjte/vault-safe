@@ -10,7 +10,7 @@
   "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "build": "node build.mjs",
-    "start": "node build.mjs && electron .",
+    "start": "node build.mjs && node dev-name.mjs && electron .",
     "test": "node --test test/core.test.mjs",
     "selftest": "node build.mjs && node test/selftest.mjs"
   },
